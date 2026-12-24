@@ -8,11 +8,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- **`workers()` from `@hyper/core/workers`** runs a Hyper app on Cloudflare Workers. `bun run workers:check` tests every supported component in `workerd`, in CI too. The adapter is a separate import, so apps on Bun don't bundle it ([#48](https://github.com/pontusab/hyper/issues/48)).
 - **`@hyper/core`:** added typed per-route `.derive()` on `RouteBuilder` (runs in `.use()` registration order, tagged with `@hyper/core:derive`, merges onto per-request `ctx`) and exposed `responseHeaders: Headers` on `HandlerCtx`.
 - **`@hyper/core`:** added composable, tree-shakeable `validateResponses({ mode?: "throw" | "log" })` plugin (`0 B` when unused) that validates and sanitizes handler outputs against `.responses()` Standard Schemas, stripping undeclared fields and failing closed with a generic `500` without logging raw payloads.
 
 ### Changed
 
+- `@hyper/idempotency`, `@hyper/timing`, and `@hyper/health` use `node:crypto` and `performance.now()` instead of `Bun.CryptoHasher` and `Bun.nanoseconds()`, so they also run without Bun.
 - **`@hyper/core`:** optimized hot-path dispatch without weakening security defaults — added an allocation-free iterative fast path + single-pass miss detection to `Router` (`walk()`), stackless prebaked 404 responses in `noRouteResponse()`, inline sync string/plain-object responses in `finishOutput()`, closure-free `app.fetch()` dispatch, and single-Promise `fastJsonPost()` in `app.fetch()` with strict digit-only `Content-Length` parsing and post-read byte-length verification.
 
 ### Fixed
